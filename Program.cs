@@ -3,6 +3,7 @@ using TP2.Services;
 using TP2.Models;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
+using TP2.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,7 +33,9 @@ builder.Services.AddSingleton<IMongoDatabase>(sp =>
     return client.GetDatabase(
         builder.Configuration["MongoDb:DatabaseName"]);
 });
-
+builder.Services.AddScoped(
+    typeof(IGenericRepository<,>),
+    typeof(GenericRepository<,>));
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
