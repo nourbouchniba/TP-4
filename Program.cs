@@ -36,6 +36,9 @@ builder.Services.AddSingleton<IMongoDatabase>(sp =>
 builder.Services.AddScoped(
     typeof(IGenericRepository<,>),
     typeof(GenericRepository<,>));
+
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
