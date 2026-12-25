@@ -68,5 +68,64 @@ namespace TP2.Services
                 return false;
             }
         }
+        public async Task<List<Rental>> GetLastRentalsAsync(
+    int customerId, int n)
+{
+    return await _rentalDb.Rentals
+        .Where(r => r.CustomerId == customerId)
+        .OrderByDescending(r => r.RentedAt)
+        .Take(n)
+        .ToListAsync();
+}
+    public async Task<List<MostRentedMovieVm>>
+    GetMostRentedMoviesAsync(int top)
+{
+    var rentals = await _rentalDb.Rentals
+        .GroupBy(r => r.MovieId)
+        .Select(g => new
+        {
+            MovieId = g.Key,
+            Count = g.Count()
+        })
+        .OrderByDescending(x => x.Count)
+        .Take(top)
+        .ToListAsync();
+
+    var movieIds = rentals
+        .Select(r => r.MovieId)
+        .ToList();
+
+    var movies = await _catalogDb.Movies
+        .Where(m => movieIds.Contains(m.Id))
+        .ToListAsync();
+
+    return rentals.Select(r => new MostRentedMovieVm
+    {
+        Name = movies.FirstOrDefault(
+            m => m.Id == r.MovieId)?.Name ?? "Inconnu",
+        Count = r.Count
+    }).ToList();
+}
+        public async Task<List<Movie>> GetNeverRentedMoviesAsync()
+{
+    var rentedMovieIds = await _rentalDb.Rentals
+        .Select(r => r.MovieId)
+        .Distinct()
+        .ToListAsync();
+
+    return await _catalogDb.Movies
+        .Where(m => !rentedMovieIds.Contains(m.Id))
+        .ToListAsync();
+}
+public async Task<double> GetAverageRentalsPerCustomerAsync()
+{
+    int totalCustomers = await _rentalDb.Customers.CountAsync();
+    int totalRentals = await _rentalDb.Rentals.CountAsync();
+
+    if (totalCustomers == 0)
+        return 0;
+
+    return (double)totalRentals / totalCustomers;
+}
     }
 }
