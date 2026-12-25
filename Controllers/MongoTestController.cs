@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 using MongoDB.Driver;
-
+using Microsoft.AspNetCore.Authorization;
 namespace TP2.Controllers
 {
     public class MongoTestController : Controller

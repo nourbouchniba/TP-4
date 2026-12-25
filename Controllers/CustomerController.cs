@@ -3,7 +3,7 @@ using TP2.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TP2.Data;
-
+using Microsoft.AspNetCore.Authorization;
 namespace TP2.Controllers
 {
     public class CustomerController : Controller

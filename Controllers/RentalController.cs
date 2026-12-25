@@ -1,50 +1,85 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using TP2.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using TP2.Models;
 using TP2.Services;
 
 namespace TP2.Controllers
 {
+    [Authorize]
     public class RentalController : Controller
     {
         private readonly RentalService _rentalService;
-        private readonly RentalDbContext _rentalDb;
+        private readonly UserManager<ApplicationUser> _userManager;
 
         public RentalController(
             RentalService rentalService,
-            RentalDbContext rentalDb)
+            UserManager<ApplicationUser> userManager)
         {
             _rentalService = rentalService;
-            _rentalDb = rentalDb;
+            _userManager = userManager;
         }
 
+        // GET : formulaire de location
         [HttpGet]
-        public IActionResult Rent(int movieId)
+        public async Task<IActionResult> Rent(int movieId)
         {
-            ViewBag.MovieId = movieId;
+            var user = await _userManager.GetUserAsync(User);
 
-            ViewBag.Customers = new SelectList(
-                _rentalDb.Customers.ToList(),
-                "Id",
-                "Name"
-            );
+            if (user?.CustomerId == null)
+                return Forbid();
+
+            if (movieId <= 0)
+                return RedirectToAction("Index", "Movie");
+
+            ViewBag.MovieId = movieId;
 
             return View();
         }
 
+        // POST : confirmer la location
         [HttpPost]
+        [ActionName("Rent")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Rent(int movieId, int customerId)
+        public async Task<IActionResult> RentConfirmed(int movieId)
         {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user?.CustomerId == null)
+                return Forbid();
+
+            if (movieId <= 0)
+                return RedirectToAction("Index", "Movie");
+
             bool success = await _rentalService.RentMovieAsync(
-                movieId, customerId);
+                movieId, user.CustomerId.Value);
 
-            if (success)
-                TempData["Message"] = "Location effectuée avec succès !";
-            else
-                TempData["Message"] = "Location impossible. Le film est indisponible ou une erreur est survenue.";
+            if (!success)
+            {
+                TempData["Message"] = "Location impossible.";
 
-            return RedirectToAction("Details", "Movie", new { id = movieId });
+                return RedirectToAction(
+                    "Details", "Movie", new { id = movieId });
+            }
+
+            TempData["Message"] = "Location effectuée avec succès !";
+
+            return RedirectToAction(nameof(MesLocations));
+        }
+
+        // Historique du client connecté
+        [HttpGet]
+        public async Task<IActionResult> MesLocations()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user?.CustomerId == null)
+                return Forbid();
+
+            var history = await _rentalService
+                .GetRentalHistoryAsync(user.CustomerId.Value);
+
+            return View(history);
         }
     }
 }

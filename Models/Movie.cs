@@ -15,7 +15,7 @@ namespace TP2.Models
         public int GenreId { get; set; }
 
         public Genre? Genre { get; set; }
-
+        [ConcurrencyCheck]
         public bool IsAvailable { get; set; } = true;
         [Timestamp]
 public byte[] RowVersion { get; set; } = Array.Empty<byte>();

@@ -9,7 +9,7 @@
             CINEMA COLLECTION
         </span>
         <h1>🎟️ Louer un film</h1>
-        <p class="mb-0">Sélectionnez un client pour confirmer la location.</p>
+        <p class="mb-0">Confirmez la location de ce film.</p>
     </div>
 
     <div class="cinema-card mx-auto" style="max-width:700px;">
@@ -22,30 +22,17 @@
 
         <div class="cinema-panel mb-4">
             <p class="cinema-text mb-0">
-                Choisissez le client qui souhaite louer ce film.
+                La location sera associée à votre compte.
             </p>
         </div>
 
-        <form asp-action="Rent" method="post">
+        <form asp-controller="Rental" asp-action="Rent" method="post">
 
             @Html.AntiForgeryToken()
 
             <input type="hidden"
                    name="movieId"
                    value="@ViewBag.MovieId" />
-
-            <div class="mb-4">
-                <label class="form-label">
-                    Choisir un client
-                </label>
-
-                <select name="customerId"
-                        asp-items="ViewBag.Customers"
-                        class="form-select"
-                        required>
-                    <option value="">-- Choisir un client --</option>
-                </select>
-            </div>
 
             <hr class="cinema-divider mb-4" />
 

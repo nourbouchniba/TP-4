@@ -1,0 +1,35 @@
+@model List<TP2.Models.RentalHistoryVm>
+
+<h2>Mes locations</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <p>Aucune location pour le moment.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Film</th>
+                <th>Date de location</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rental in Model)
+            {
+                <tr>
+                    <td>@rental.MovieName</td>
+                    <td>@rental.RentedAt.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

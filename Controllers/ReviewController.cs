@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 using TP2.Data;
 using TP2.Models;
-
+using Microsoft.AspNetCore.Authorization;
 namespace TP2.Controllers;
 
 public class ReviewController : Controller

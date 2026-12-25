@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using TP2.Models;
-
+using Microsoft.AspNetCore.Authorization;
 namespace TP2.Controllers;
 
 public class HomeController : Controller
