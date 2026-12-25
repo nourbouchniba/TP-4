@@ -39,6 +39,8 @@ builder.Services.AddScoped(
 
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

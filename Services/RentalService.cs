@@ -4,7 +4,7 @@ using TP2.Models;
 
 namespace TP2.Services
 {
-    public class RentalService
+   public class RentalService : IRentalService
     {
         private readonly ApplicationDbContext _catalogDb;
         private readonly RentalDbContext _rentalDb;
@@ -126,6 +126,35 @@ public async Task<double> GetAverageRentalsPerCustomerAsync()
         return 0;
 
     return (double)totalRentals / totalCustomers;
+}
+    public async Task<List<RentalHistoryVm>> GetRentalHistoryAsync(
+    int customerId)
+{
+    // 1. Récupérer les locations du client
+    var rentals = await _rentalDb.Rentals
+        .Where(r => r.CustomerId == customerId)
+        .OrderByDescending(r => r.RentedAt)
+        .ToListAsync();
+
+    // 2. Récupérer les identifiants des films
+    var movieIds = rentals
+        .Select(r => r.MovieId)
+        .Distinct()
+        .ToList();
+
+    // 3. Récupérer tous les films concernés
+    var movies = await _catalogDb.Movies
+        .Where(m => movieIds.Contains(m.Id))
+        .ToDictionaryAsync(m => m.Id, m => m.Name);
+
+    // 4. Construire l'historique
+    return rentals.Select(r => new RentalHistoryVm
+    {
+        MovieName = movies.ContainsKey(r.MovieId)
+            ? movies[r.MovieId]
+            : "Inconnu",
+        RentedAt = r.RentedAt
+    }).ToList();
 }
     }
 }
