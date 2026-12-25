@@ -41,8 +41,6 @@ namespace TP2.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
-            ReturnUrl = returnUrl ?? Url.Content("~/");
-
             if (!ModelState.IsValid)
                 return Page();
 
@@ -53,9 +51,23 @@ namespace TP2.Areas.Identity.Pages.Account
                 lockoutOnFailure: false);
 
             if (result.Succeeded)
-                return LocalRedirect(ReturnUrl);
+            {
+                // Conserver une destination locale demandée,
+                // sauf si elle correspond à la page d'accueil.
+                if (!string.IsNullOrEmpty(returnUrl)
+                    && returnUrl != "/"
+                    && Url.IsLocalUrl(returnUrl))
+                {
+                    return LocalRedirect(returnUrl);
+                }
 
-            ModelState.AddModelError(string.Empty, "Email ou mot de passe incorrect.");
+                return RedirectToAction("Index", "Movie");
+            }
+
+            ModelState.AddModelError(
+                string.Empty,
+                "Email ou mot de passe incorrect.");
+
             return Page();
         }
     }

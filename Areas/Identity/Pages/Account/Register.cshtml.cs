@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -54,11 +55,8 @@ namespace TP2.Areas.Identity.Pages.Account
             ReturnUrl = returnUrl;
         }
 
-        public async Task<IActionResult> OnPostAsync(
-            string? returnUrl = null)
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
-            ReturnUrl = returnUrl ?? Url.Content("~/");
-
             if (!ModelState.IsValid)
                 return Page();
 
@@ -77,21 +75,22 @@ namespace TP2.Areas.Identity.Pages.Account
                 Customer? customer = null;
 
                 try
-                {   var roleResult = await _userManager
-    .AddToRoleAsync(user, "Customer");
+                {
+                    var roleResult = await _userManager.AddToRoleAsync(
+                        user, "Customer");
 
-if (!roleResult.Succeeded)
-{
-    throw new InvalidOperationException(
-        "Impossible d'attribuer le rôle Customer.");
-}
+                    if (!roleResult.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                            "Impossible d'attribuer le rôle Customer.");
+                    }
+
                     customer = await _customerService
                         .CreateCustomerAsync(Input.Email);
 
                     user.CustomerId = customer.Id;
 
-                    var updateResult = await _userManager
-                        .UpdateAsync(user);
+                    var updateResult = await _userManager.UpdateAsync(user);
 
                     if (!updateResult.Succeeded)
                     {
@@ -103,14 +102,13 @@ if (!roleResult.Succeeded)
                 {
                     if (customer != null)
                     {
-                        await _customerService
-                            .DeleteCustomerAsync(customer);
+                        await _customerService.DeleteCustomerAsync(customer);
                     }
 
                     await _userManager.DeleteAsync(user);
 
-                    ModelState.AddModelError("",
-                        "Erreur lors de la création du compte.");
+                    ModelState.AddModelError(
+                        "", "Erreur lors de la création du compte.");
 
                     return Page();
                 }
@@ -118,8 +116,14 @@ if (!roleResult.Succeeded)
                 await _signInManager.SignInAsync(
                     user, isPersistent: false);
 
-                return LocalRedirect(
-                    Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : "~/");
+                if (!string.IsNullOrEmpty(returnUrl)
+                    && returnUrl != "/"
+                    && Url.IsLocalUrl(returnUrl))
+                {
+                    return LocalRedirect(returnUrl);
+                }
+
+                return RedirectToAction("Index", "Movie");
             }
 
             foreach (var error in result.Errors)

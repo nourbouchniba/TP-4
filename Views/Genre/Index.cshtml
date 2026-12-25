@@ -22,11 +22,12 @@
                 Retrouvez toutes les catégories enregistrées.
             </p>
         </div>
-
-        <a asp-action="Create"
-           class="cinema-btn cinema-btn-primary">
-            + Ajouter un genre
-        </a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Create" class="btn btn-primary">
+        + Ajouter un genre
+    </a>
+}
     </div>
 
     <div class="cinema-card p-0 overflow-hidden">

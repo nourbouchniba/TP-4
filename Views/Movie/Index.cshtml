@@ -224,10 +224,12 @@ body {
                 Retrouvez tous les films disponibles dans votre collection.
             </p>
         </div>
-
-        <a asp-action="Create" class="btn btn-dark px-4 py-2 rounded-3">
+        @if (User.IsInRole("Admin")){
+            <a asp-action="Create" class="btn btn-dark px-4 py-2 rounded-3">
             + Ajouter un film
         </a>
+        }
+        
     </div>
 
     <!-- SORT -->

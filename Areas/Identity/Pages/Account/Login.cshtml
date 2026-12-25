@@ -3,42 +3,72 @@
 @model TP2.Areas.Identity.Pages.Account.LoginModel
 
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "Connexion";
 }
 
-<h1>Connexion</h1>
+<div class="cinema-auth">
+    <div class="cinema-auth-card">
 
-<div class="row">
-    <div class="col-md-6">
+        <div class="text-center mb-4">
+            <div class="cinema-auth-icon">🎬</div>
+            <span class="cinema-badge">CINEMA COLLECTION</span>
+            <h1 class="cinema-auth-title mt-3">Bienvenue !</h1>
+            <p class="cinema-auth-subtitle">
+                Connectez-vous pour retrouver votre univers cinéma.
+            </p>
+        </div>
+
         <form method="post">
-            <h2>Se connecter</h2>
-            <hr />
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
 
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">
+                    Adresse e-mail
+                </label>
+                <input asp-for="Input.Email"
+                       class="form-control"
+                       placeholder="exemple@email.com" />
+                <span asp-validation-for="Input.Email"
+                      class="text-danger"></span>
             </div>
 
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" />
-                <label asp-for="Input.Password">Mot de passe</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">
+                    Mot de passe
+                </label>
+                <input asp-for="Input.Password"
+                       class="form-control"
+                       placeholder="Votre mot de passe" />
+                <span asp-validation-for="Input.Password"
+                      class="text-danger"></span>
             </div>
 
-            <div class="checkbox mb-3">
-                <label asp-for="Input.RememberMe">
-                    <input asp-for="Input.RememberMe" />
+            <div class="form-check mb-4">
+                <input asp-for="Input.RememberMe"
+                       class="form-check-input" />
+                <label asp-for="Input.RememberMe"
+                       class="form-check-label cinema-text">
                     Se souvenir de moi
                 </label>
             </div>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="cinema-auth-btn">
                 Se connecter
             </button>
         </form>
+
+        <hr class="cinema-divider my-4" />
+
+        <p class="text-center cinema-text mb-0">
+            Vous n'avez pas encore de compte ?
+            <a asp-area="Identity"
+               asp-page="/Account/Register"
+               class="cinema-auth-link">
+                Créer un compte
+            </a>
+        </p>
+
     </div>
 </div>
 
